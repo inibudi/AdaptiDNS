@@ -1,0 +1,50 @@
+{
+  "source": "Zenodo 21137056 SHA256 0cf51880420eadaa6e1e574e6b766ca5126471d5a622b153b60509f1d6a647ca",
+  "sklearn": "1.2.2",
+  "numpy": "1.24.4",
+  "classes": [
+    "judi",
+    "penipuan",
+    "porno",
+    "whitelist"
+  ],
+  "samples": 2821,
+  "features": 36482,
+  "empty": 1,
+  "zero_vectors": 55,
+  "threshold": 0.7,
+  "matches_reference_dimensions": true,
+  "counts": {
+    "porno": 469,
+    "judi": 903,
+    "whitelist": 1225,
+    "penipuan": 224
+  },
+  "trainer_sha256": "fa357a463e5547709a3e12983dab1f9a6906c70a82defac5a1ea15f9f14d0289",
+  "params": {
+    "analyzer": "word",
+    "binary": false,
+    "decode_error": "strict",
+    "dtype": "float64",
+    "encoding": "utf-8",
+    "input": "content",
+    "lowercase": true,
+    "max_df": 1.0,
+    "max_features": null,
+    "min_df": 5,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "norm": "l2",
+    "preprocessor": null,
+    "smooth_idf": true,
+    "stop_words": null,
+    "strip_accents": null,
+    "sublinear_tf": true,
+    "token_pattern": "(?u)\\b\\w\\w+\\b",
+    "tokenizer": null,
+    "use_idf": true,
+    "vocabulary": null
+  }
+}

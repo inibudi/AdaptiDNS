@@ -1,0 +1,4 @@
+query[A] example.org from 192.0.2.1
+query[A] sample.invalid from 192.0.2.1
+query[AAAA] adult-test.invalid from 192.0.2.1
+query[A] phishing-test.invalid from 192.0.2.1

@@ -1,0 +1,261 @@
+{
+  "raw_oof": {
+    "judi": {
+      "precision": 0.984468339307049,
+      "recall": 0.9125138427464009,
+      "f1-score": 0.9471264367816091,
+      "support": 903
+    },
+    "penipuan": {
+      "precision": 0.8506493506493507,
+      "recall": 0.5848214285714286,
+      "f1-score": 0.6931216931216931,
+      "support": 224
+    },
+    "porno": {
+      "precision": 0.9487179487179487,
+      "recall": 0.8678038379530917,
+      "f1-score": 0.9064587973273942,
+      "support": 469
+    },
+    "whitelist": {
+      "precision": 0.8508208422555318,
+      "recall": 0.9730612244897959,
+      "f1-score": 0.9078446306169079,
+      "support": 1225
+    },
+    "accuracy": 0.9053527118043248,
+    "macro avg": {
+      "precision": 0.90866412023247,
+      "recall": 0.8345500834401793,
+      "f1-score": 0.8636378894619011,
+      "support": 2821
+    },
+    "weighted avg": {
+      "precision": 0.9098633869732239,
+      "recall": 0.9053527118043248,
+      "f1-score": 0.9031383481479305,
+      "support": 2821
+    }
+  },
+  "calibrated_oof": {
+    "judi": {
+      "precision": 0.9775413711583925,
+      "recall": 0.9158361018826136,
+      "f1-score": 0.9456832475700401,
+      "support": 903
+    },
+    "penipuan": {
+      "precision": 0.7759562841530054,
+      "recall": 0.6339285714285714,
+      "f1-score": 0.6977886977886978,
+      "support": 224
+    },
+    "porno": {
+      "precision": 0.9343891402714932,
+      "recall": 0.8805970149253731,
+      "f1-score": 0.9066959385290889,
+      "support": 469
+    },
+    "whitelist": {
+      "precision": 0.8622222222222222,
+      "recall": 0.950204081632653,
+      "f1-score": 0.9040776699029125,
+      "support": 1225
+    },
+    "accuracy": 0.9025168380007089,
+    "macro avg": {
+      "precision": 0.8875272544512782,
+      "recall": 0.8451414424673027,
+      "f1-score": 0.8635613884476849,
+      "support": 2821
+    },
+    "weighted avg": {
+      "precision": 0.904283869130044,
+      "recall": 0.9025168380007089,
+      "f1-score": 0.90145061384673,
+      "support": 2821
+    }
+  },
+  "raw_holdout": {
+    "judi": {
+      "precision": 0.9704142011834319,
+      "recall": 0.9060773480662984,
+      "f1-score": 0.9371428571428572,
+      "support": 181
+    },
+    "penipuan": {
+      "precision": 0.84375,
+      "recall": 0.6,
+      "f1-score": 0.7012987012987012,
+      "support": 45
+    },
+    "porno": {
+      "precision": 0.9302325581395349,
+      "recall": 0.851063829787234,
+      "f1-score": 0.888888888888889,
+      "support": 94
+    },
+    "whitelist": {
+      "precision": 0.8453237410071942,
+      "recall": 0.9591836734693877,
+      "f1-score": 0.898661567877629,
+      "support": 245
+    },
+    "accuracy": 0.8955752212389381,
+    "macro avg": {
+      "precision": 0.8974301250825403,
+      "recall": 0.82908121283073,
+      "f1-score": 0.8564980038020191,
+      "support": 565
+    },
+    "weighted avg": {
+      "precision": 0.8993980485417347,
+      "recall": 0.8955752212389381,
+      "f1-score": 0.893644138737829,
+      "support": 565
+    }
+  },
+  "thresholds": {
+    "0.5": {
+      "macro_if_abstain_as_whitelist": {
+        "precision": 0.9016357696987414,
+        "recall": 0.838666134060358,
+        "f1-score": 0.8643883274290735,
+        "support": 2821
+      },
+      "events": 1439,
+      "penalty_precision": 0.9694232105628909,
+      "penalty_recall": 0.8740601503759399,
+      "whitelist_fpr": 0.035918367346938776
+    },
+    "0.55": {
+      "macro_if_abstain_as_whitelist": {
+        "precision": 0.9084650375370503,
+        "recall": 0.834674969215385,
+        "f1-score": 0.8637969142572518,
+        "support": 2821
+      },
+      "events": 1421,
+      "penalty_precision": 0.9753694581280788,
+      "penalty_recall": 0.868421052631579,
+      "whitelist_fpr": 0.02857142857142857
+    },
+    "0.6": {
+      "macro_if_abstain_as_whitelist": {
+        "precision": 0.9149241546123366,
+        "recall": 0.8187296586892305,
+        "f1-score": 0.8540728531778348,
+        "support": 2821
+      },
+      "events": 1384,
+      "penalty_precision": 0.9804913294797688,
+      "penalty_recall": 0.850250626566416,
+      "whitelist_fpr": 0.022040816326530613
+    },
+    "0.65": {
+      "macro_if_abstain_as_whitelist": {
+        "precision": 0.9200427596865807,
+        "recall": 0.8053975709079189,
+        "f1-score": 0.8449668862180193,
+        "support": 2821
+      },
+      "events": 1356,
+      "penalty_precision": 0.9845132743362832,
+      "penalty_recall": 0.8364661654135338,
+      "whitelist_fpr": 0.017142857142857144
+    },
+    "0.7": {
+      "macro_if_abstain_as_whitelist": {
+        "precision": 0.9227490918526207,
+        "recall": 0.7862148736620646,
+        "f1-score": 0.8301130894080111,
+        "support": 2821
+      },
+      "events": 1317,
+      "penalty_precision": 0.9870918754745635,
+      "penalty_recall": 0.8145363408521303,
+      "whitelist_fpr": 0.013877551020408163
+    },
+    "0.75": {
+      "macro_if_abstain_as_whitelist": {
+        "precision": 0.9264288330609823,
+        "recall": 0.7673068021898103,
+        "f1-score": 0.8144512121139998,
+        "support": 2821
+      },
+      "events": 1278,
+      "penalty_precision": 0.9929577464788732,
+      "penalty_recall": 0.7951127819548872,
+      "whitelist_fpr": 0.007346938775510204
+    },
+    "0.8": {
+      "macro_if_abstain_as_whitelist": {
+        "precision": 0.9321155608504399,
+        "recall": 0.7362806067845395,
+        "f1-score": 0.7865658396351455,
+        "support": 2821
+      },
+      "events": 1221,
+      "penalty_precision": 0.9967239967239967,
+      "penalty_recall": 0.7625313283208021,
+      "whitelist_fpr": 0.0032653061224489797
+    },
+    "0.85": {
+      "macro_if_abstain_as_whitelist": {
+        "precision": 0.9275549778775497,
+        "recall": 0.7110018968104423,
+        "f1-score": 0.7617669996485825,
+        "support": 2821
+      },
+      "events": 1173,
+      "penalty_precision": 0.9974424552429667,
+      "penalty_recall": 0.7330827067669173,
+      "whitelist_fpr": 0.0024489795918367346
+    },
+    "0.9": {
+      "macro_if_abstain_as_whitelist": {
+        "precision": 0.9216075982551366,
+        "recall": 0.65770208491241,
+        "f1-score": 0.7041843493839719,
+        "support": 2821
+      },
+      "events": 1076,
+      "penalty_precision": 0.9981412639405205,
+      "penalty_recall": 0.6729323308270677,
+      "whitelist_fpr": 0.0016326530612244899
+    }
+  },
+  "confusion_labels": [
+    "judi",
+    "penipuan",
+    "porno",
+    "whitelist"
+  ],
+  "raw_confusion": [
+    [
+      824,
+      11,
+      2,
+      66
+    ],
+    [
+      6,
+      131,
+      4,
+      83
+    ],
+    [
+      0,
+      2,
+      407,
+      60
+    ],
+    [
+      7,
+      10,
+      16,
+      1192
+    ]
+  ]
+}

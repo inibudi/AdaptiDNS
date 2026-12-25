@@ -1,0 +1,5 @@
+access_time,username,domain,predicted_classification,classification_path,confidence,traffic_kind,svm_label,svm_confidence
+2026-08-15 09:00:05,demo,adult-test.invalid,porno,rule,1,direct,porno,0.82
+2026-08-15 09:00:20,demo,phishing-test.invalid,penipuan,rule,1,background,penipuan,0.56
+2026-08-15 09:03:30,demo,sample.invalid,judi,svm,0.66,direct,,
+2026-08-15 09:15:00,demo,example.org,whitelist,rule,1,direct,,

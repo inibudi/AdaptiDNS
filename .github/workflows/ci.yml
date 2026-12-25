@@ -1,0 +1,35 @@
+name: Experiment 3 CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-alone
+          MYSQL_DATABASE: adaptidns
+          MYSQL_USER: ci
+          MYSQL_PASSWORD: test-only
+        ports: ['3306:3306']
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-server.txt
+      - run: python -m unittest -v
+      - run: cd model && sha256sum -c SHA256SUMS.txt
+      - name: MySQL simulation
+        env:
+          MYSQL_HOST: 127.0.0.1
+          MYSQL_USER: ci
+          MYSQL_PASSWORD: test-only
+          MYSQL_DATABASE: adaptidns
+        run: |
+          python -m scripts.migrate
+          python -c "from src.auth import create; create('test','user','ci-test-password','192.0.2.1')"
+          python -c "from src.main_system import process; assert process('query[A] sample.invalid from 192.0.2.1')=='penalty'"
