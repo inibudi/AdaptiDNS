@@ -1,188 +1,170 @@
-#!/usr/bin/env python3
-import pymysql
-import time
-import threading
-from datetime import datetime
-from config.config import Config
+from datetime import datetime, timedelta
+from .policy import decision, LIMIT
+from .database import db
+from .mikrotik_client import set_limit
 
-class SimplePenaltyEngine:
-    def __init__(self):
-        print("🚀 Initializing Simple Penalty Engine...")
-        self.setup_database()
-        # 🎯 UPDATED: Gunakan penalty rules dari Config
-        self.penalty_rules = Config.PENALTY_RULES
-        print(f"🎯 Loaded penalty rules: {self.penalty_rules}")
-    
-    def setup_database(self):
-        """Setup database connection"""
+
+def limit(n):
+    return f"{n}M/{n}M"
+
+
+def queue(s, user, ip, rate, event, episode, kind, now):
+    s.run(
+        "UPDATE user_access SET status='superseded' WHERE username=? AND status='pending'",
+        user,
+    )
+    s.run(
+        "UPDATE actions SET state='superseded' WHERE username=? AND state='pending'",
+        user,
+    )
+    s.insert(
+        "actions",
+        username=user,
+        ip_address=ip,
+        target_rate=rate,
+        event_id=event,
+        episode_id=episode,
+        kind=kind,
+        state="pending",
+        created_at=now,
+    )
+
+
+def dispatch(now=None):
+    with db() as s:
+        tasks = s.run("SELECT * FROM actions WHERE state='pending' ORDER BY id")
+    for task in tasks:
+        ip = task["ip_address"]
         try:
-            self.db = pymysql.connect(
-                host=Config.DB_HOST,
-                user=Config.DB_USER,
-                password=Config.DB_PASSWORD,
-                database=Config.DB_NAME,
-                charset='utf8mb4',
-                cursorclass=pymysql.cursors.DictCursor
+            set_limit(ip, task["target_rate"])
+        except Exception as exc:
+            with db() as s:
+                s.run(
+                    "UPDATE actions SET error_text=? WHERE id=?",
+                    type(exc).__name__,
+                    task["id"],
+                )
+            continue
+        with db() as s:
+            last = s.one(
+                "SELECT new_bandwidth FROM bandwidth_logs WHERE username=? ORDER BY id DESC LIMIT 1",
+                task["username"],
             )
-            print("✅ Penalty engine database connected")
-        except Exception as e:
-            print(f"❌ Database connection failed: {e}")
-            self.db = None
-    
-    def process_new_classifications(self):
-        """Process new classifications dan apply penalty - FIXED VERSION"""
-        try:
-            with self.db.cursor() as cursor:
-                # 🎯 Cari queries dengan status 'processed' dan belum ada penalty
-                cursor.execute("""
-                    SELECT ua.id, ua.username, ua.ip_address, ua.domain, 
-                           ua.classification, ua.confidence
-                    FROM user_access ua
-                    WHERE ua.classification IS NOT NULL 
-                    AND ua.penalty_applied = 0
-                    AND ua.status = 'processed'
-                    AND ua.confidence >= 0.80  -- Hanya yang confidence tinggi
-                    AND ua.classification != 'whitelist'  -- Skip whitelist
-                    ORDER BY ua.access_time DESC
-                    LIMIT 10
-                """)
-                
-                new_queries = cursor.fetchall()
-                print(f"🔍 Found {len(new_queries)} queries needing penalty")
-                
-                for query in new_queries:
-                    print(f"🎯 Processing penalty for: {query['username']} -> {query['classification']} (conf: {query['confidence']:.2f})")
-                    
-                    # Apply penalty berdasarkan classification
-                    success = self.apply_penalty(
-                        query['ip_address'],
-                        query['username'], 
-                        query['classification'],
-                        query['confidence'] or 0.0
-                    )
-                    
-                    if success:
-                        # 🎯 Update status dengan benar
-                        cursor.execute("""
-                            UPDATE user_access 
-                            SET penalty_applied = 1, 
-                                penalty_type = %s,
-                                status = 'penalized'
-                            WHERE id = %s
-                        """, (
-                            query['classification'], 
-                            query['id']
-                        ))
-                        
-                        self.db.commit()
-                        print(f"✅ Penalty applied and recorded: {query['username']} -> {query['classification']}")
-                    else:
-                        print(f"❌ Penalty failed: {query['username']}")
-                        
-        except Exception as e:
-            print(f"❌ Penalty processing error: {e}")
-            import traceback
-            traceback.print_exc()
-            if self.db:
-                self.db.rollback()
-    
-    def apply_penalty(self, ip_address, username, classification, confidence):
-        """Apply bandwidth penalty - SIMULATION MODE"""
-        try:
-            # 🎯 UPDATED: Gunakan rules dari Config
-            penalty_bandwidth = self.penalty_rules.get(classification, '10M/10M')
-            
-            print(f"⚡ APPLYING PENALTY: {username} ({ip_address})")
-            print(f"   Classification: {classification} (confidence: {confidence:.2f})")
-            print(f"   Bandwidth: {penalty_bandwidth}")
-            print(f"   Rule: {self.penalty_rules[classification]}")
-            
-            # 🎯 TODO: Integrasi dengan Mikrotik API di sini
-            # self.apply_mikrotik_penalty(ip_address, penalty_bandwidth, username)
-            
-            # Log ke bandwidth_logs
-            self.log_penalty_action(username, ip_address, classification, penalty_bandwidth)
-            
-            return True
-            
-        except Exception as e:
-            print(f"❌ Penalty application error: {e}")
-            return False
-    
-    def apply_mikrotik_penalty(self, ip_address, bandwidth, username):
-        """Apply penalty ke Mikrotik - placeholder untuk integrasi"""
-        print(f"📡 [Mikrotik] Would apply {bandwidth} to {username} ({ip_address})")
-        # TODO: Implement Mikrotik API integration
-        return True
-    
-    def log_penalty_action(self, username, ip_address, penalty_type, bandwidth):
-        """Log penalty action ke database"""
-        try:
-            with self.db.cursor() as cursor:
-                # Convert bandwidth ke numerik untuk logging
-                bandwidth_numeric = self.convert_bandwidth_to_numeric(bandwidth)
-                
-                cursor.execute("""
-                    INSERT INTO penalty_logs 
-                    (username, ip_address, penalty_type, bandwidth_before, bandwidth_after, status)
-                    VALUES (%s, %s, %s, %s, %s, 'active')
-                """, (
-                    username, 
-                    ip_address, 
-                    penalty_type, 
-                    '10.0',  # 10M/10M dalam numerik (default)
-                    bandwidth_numeric  # Nilai numerik penalty
-                ))
-                
-                self.db.commit()
-                print(f"📝 Penalty logged: {username} -> {penalty_type} ({bandwidth})")
-                
-        except Exception as e:
-            print(f"❌ Penalty logging error: {e}")
-    
-    def convert_bandwidth_to_numeric(self, bandwidth_str):
-        """Convert bandwidth string ke nilai numerik"""
-        try:
-            # Contoh: "5M/5M" -> 5.0, "7M/7M" -> 7.0
-            if 'M' in bandwidth_str:
-                # Ambil bagian download (sebelum slash)
-                download_part = bandwidth_str.split('/')[0]
-                # Hapus 'M' dan convert ke float
-                numeric_value = float(download_part.replace('M', ''))
-                return numeric_value
-            return 10.0  # Default fallback
-        except:
-            return 10.0  # Default fallback
-    
-    def start_monitoring(self):
-        """Start penalty monitoring"""
-        print("🔧 Starting penalty engine monitoring...")
-        
-        def monitor_loop():
-            while True:
-                try:
-                    self.process_new_classifications()
-                    time.sleep(5)  # Check every 5 seconds
-                except Exception as e:
-                    print(f"❌ Monitor loop error: {e}")
-                    time.sleep(10)
-        
-        monitor_thread = threading.Thread(target=monitor_loop, daemon=True)
-        monitor_thread.start()
-        print("✅ Penalty engine started")
+            s.insert(
+                "bandwidth_logs",
+                username=task["username"],
+                ip_address=ip,
+                old_bandwidth=last["new_bandwidth"] if last else limit(10),
+                new_bandwidth=limit(task["target_rate"]),
+                change_type=task["kind"],
+                change_time=now or datetime.utcnow(),
+                penalty_event_id=task["event_id"],
+                penalty_episode_id=task["episode_id"],
+            )
+            s.run(
+                "UPDATE actions SET state='done',error_text=NULL WHERE id=?", task["id"]
+            )
+            if task["kind"] == "penalty":
+                s.run(
+                    "UPDATE user_access SET penalty_applied=1,status='processed' WHERE penalty_event_id=?",
+                    task["event_id"],
+                )
+            else:
+                s.run(
+                    "UPDATE penalty_episodes SET status='reset',ended_at=? WHERE id=?",
+                    now or datetime.utcnow(),
+                    task["episode_id"],
+                )
+                s.run(
+                    "UPDATE penalty_logs SET status='reset',reset_at=? WHERE id=?",
+                    now or datetime.utcnow(),
+                    task["event_id"],
+                )
 
-# Test function
-def test_penalty_engine():
-    engine = SimplePenaltyEngine()
-    engine.start_monitoring()
-    
-    # Keep running
-    try:
-        while True:
-            time.sleep(10)
-            print("💚 Penalty engine running...")
-    except KeyboardInterrupt:
-        print("🛑 Stopping penalty engine")
 
-if __name__ == "__main__":
-    test_penalty_engine()
+def record(s, pol, ip, domain, kind, result, now):
+    user = pol["username"]
+    grade = pol["sensitivity_grade"]
+    label, prob, path = result
+    action = decision(label, prob, path, grade)
+    if not pol["enforcement_enabled"] and action == "penalty":
+        action = "monitor"
+    common = dict(username=user, ip_address=ip, sensitivity_grade=grade)
+    info = dict(
+        **common,
+        threshold_used=pol["threshold"] if path == "svm" else None,
+        confidence=None if prob is None else float(prob),
+        classification_path=path,
+        policy_version=pol["policy_version"],
+    )
+    extra = {}
+    if action == "penalty":
+        old = s.one(
+            "SELECT * FROM penalty_episodes WHERE username=? AND status IN ('active','reset_pending')",
+            user,
+        )
+        rate = LIMIT[label]
+        before = old["current_limit"] if old else limit(10)
+        after = limit(rate)
+        due = now + timedelta(seconds=600)
+        name = "AdaptiDNS-" + ip
+        if old:
+            eid = old["id"]
+            s.run(
+                "UPDATE penalty_logs SET status='superseded' WHERE id=?",
+                old["current_event_id"],
+            )
+            s.run(
+                "UPDATE penalty_episodes SET status='active',current_limit=?,current_penalty_type=?,sensitivity_grade=?,last_detection_at=?,reset_due_at=?,event_count=event_count+1 WHERE id=?",
+                after,
+                label,
+                grade,
+                now,
+                due,
+                eid,
+            )
+        else:
+            eid = s.insert(
+                "penalty_episodes",
+                **common,
+                started_at=now,
+                last_detection_at=now,
+                reset_due_at=due,
+                current_penalty_type=label,
+                current_limit=after,
+                current_queue_id=name,
+                event_count=1,
+            )
+        event = s.insert(
+            "penalty_logs",
+            **info,
+            episode_id=eid,
+            penalty_type=label,
+            bandwidth_before=before,
+            bandwidth_after=after,
+            queue_id=name,
+            applied_at=now,
+        )
+        s.run("UPDATE penalty_episodes SET current_event_id=? WHERE id=?", event, eid)
+        queue(s, user, ip, rate, event, eid, "penalty", now)
+        extra = dict(
+            penalty_type=label,
+            penalty_value=after,
+            bandwidth_before=before,
+            bandwidth_after=after,
+            penalty_episode_id=eid,
+            penalty_event_id=event,
+            status="pending",
+        )
+    s.insert(
+        "user_access",
+        **info,
+        **extra,
+        domain=domain,
+        traffic_kind=kind,
+        access_time=now,
+        predicted_classification=label,
+        classification=label if action == "penalty" else "whitelist",
+        enforcement_decision=action,
+    )
+    return action

@@ -1,0 +1,58 @@
+{
+  "queries": 22458,
+  "users": 5,
+  "classes": {
+    "whitelist": 21715,
+    "judi": 646,
+    "penipuan": 45,
+    "porno": 52
+  },
+  "origin": {
+    "direct": 2805,
+    "background": 19653
+  },
+  "negative_origin": {
+    "background": 583,
+    "direct": 160
+  },
+  "events": 743,
+  "penalty_records": 743,
+  "bandwidth_changes": 774,
+  "access_to_penalty": {
+    "matches": 743,
+    "left_only": 0,
+    "right_only": 0
+  },
+  "penalty_to_queue": {
+    "matches": 743,
+    "left_only": 0,
+    "right_only": 0
+  },
+  "reset_to_queue": {
+    "matches": 31,
+    "left_only": 0,
+    "right_only": 0
+  },
+  "incorrect_limit": 0,
+  "label_flag_errors": 0,
+  "inferred_paths": {
+    "rule": 702,
+    "svm": 41
+  },
+  "episodes": 36,
+  "terminal_counts": {
+    "superseded": 707,
+    "reset": 31,
+    "active": 5
+  },
+  "broken_links": 0,
+  "reset_seconds": {
+    "min": 600.976,
+    "max": 658.145,
+    "mean": 632.173
+  },
+  "targets": 151,
+  "visited": 101,
+  "detected": 96,
+  "correct": 94
+}

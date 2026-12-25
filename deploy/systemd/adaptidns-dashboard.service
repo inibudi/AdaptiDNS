@@ -1,0 +1,17 @@
+[Unit]
+Description=AdaptiDNS dashboard
+After=network-online.target mysql.service
+[Service]
+User=adaptidns
+WorkingDirectory=/opt/adaptidns
+EnvironmentFile=/etc/adaptidns/dashboard.env
+ExecStart=/opt/adaptidns/.venv/bin/gunicorn -w 2 --threads 12 -b 127.0.0.1:5000 wsgi:app
+Restart=on-failure
+RestartSec=5
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+RuntimeDirectory=adaptidns-dashboard
+[Install]
+WantedBy=multi-user.target

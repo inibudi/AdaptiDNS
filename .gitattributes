@@ -1,0 +1,3 @@
+model/*.pkl binary
+model/* -text
+train.py -text

@@ -1,0 +1,6 @@
+{
+ "whitelist":["example.org"],
+ "patterns":{"^gambling-test[.]invalid$":"judi","^adult-test[.]invalid$":"porno","^phishing-test[.]invalid$":"penipuan"},
+ "fetch_allowlist":[],
+ "background":["sync.invalid"]
+}

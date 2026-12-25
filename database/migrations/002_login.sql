@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS login_guard(username VARCHAR(50) PRIMARY KEY, failures INT DEFAULT 0, locked_until DOUBLE DEFAULT 0);

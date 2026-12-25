@@ -1,0 +1,17 @@
+{
+  "source": "Zenodo 21137056 SHA256 0cf51880420eadaa6e1e574e6b766ca5126471d5a622b153b60509f1d6a647ca",
+  "sklearn": "1.2.2",
+  "numpy": "1.24.4",
+  "classes": [
+    "judi",
+    "penipuan",
+    "porno",
+    "whitelist"
+  ],
+  "samples": 2821,
+  "features": 36482,
+  "empty": 1,
+  "zero_vectors": 55,
+  "threshold": 0.7,
+  "matches_reference_dimensions": true
+}

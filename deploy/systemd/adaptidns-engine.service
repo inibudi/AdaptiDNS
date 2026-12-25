@@ -1,0 +1,17 @@
+[Unit]
+Description=AdaptiDNS engine
+After=network-online.target mysql.service
+[Service]
+User=adaptidns
+WorkingDirectory=/opt/adaptidns
+EnvironmentFile=/etc/adaptidns/engine.env
+ExecStart=/opt/adaptidns/.venv/bin/python -m src.main_system
+Restart=on-failure
+RestartSec=5
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+RuntimeDirectory=adaptidns-engine
+[Install]
+WantedBy=multi-user.target
