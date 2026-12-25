@@ -111,6 +111,8 @@ The log lacks an explicit classification path. Replay infers the path from field
 
 ## Deployment and verification
 
+**Upgrading an existing RC3 database:** Back up MySQL and run `python -m scripts.migrate` with migration privileges before starting the services. Migration 003 aligns account names with the policy table using `utf8mb4_unicode_ci`. SQLite skips this MySQL-specific change.
+
 The Linux worker and dashboard run as separate services. Review the [systemd units](deploy/systemd/), [Nginx TLS template](deploy/nginx/), [schema](database/schema.sql) and [migrations](database/migrations/). Use separate databases for simulation and device operation. Keep credentials, log exports and private keys out of Git. Check the queue baseline, TLS certificate and recovery procedure before enabling device writes.
 
 Twelve local tests passed using simulation. MySQL, physical RouterOS enforcement, live dnsmasq traffic and the HTTPS deployment require site verification. [CI](.github/workflows/ci.yml) defines additional MySQL checks.

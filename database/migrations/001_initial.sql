@@ -100,7 +100,7 @@ CREATE TABLE IF NOT EXISTS user_access (
   INDEX idx_access_episode (penalty_episode_id),
   INDEX idx_sensitivity_grade (sensitivity_grade)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci; 
-CREATE TABLE IF NOT EXISTS accounts(username VARCHAR(50) PRIMARY KEY, role_name VARCHAR(16) NOT NULL, password_hash VARCHAR(255) NOT NULL, ip_address VARCHAR(45) UNIQUE);
-CREATE TABLE IF NOT EXISTS policy_audit(id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, username VARCHAR(50), actor VARCHAR(50), old_grade VARCHAR(20), new_grade VARCHAR(20), version_no INT, changed_at DATETIME(3));
-CREATE TABLE IF NOT EXISTS actions(id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, username VARCHAR(50), ip_address VARCHAR(45), target_rate INT, event_id BIGINT, episode_id BIGINT, kind VARCHAR(16), state VARCHAR(16), error_text VARCHAR(200), created_at DATETIME(3));
-CREATE TABLE IF NOT EXISTS environment_guard(id INT PRIMARY KEY, mode_name VARCHAR(16));
+CREATE TABLE IF NOT EXISTS accounts(username VARCHAR(50) PRIMARY KEY, role_name VARCHAR(16) NOT NULL, password_hash VARCHAR(255) NOT NULL, ip_address VARCHAR(45) UNIQUE) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS policy_audit(id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, username VARCHAR(50), actor VARCHAR(50), old_grade VARCHAR(20), new_grade VARCHAR(20), version_no INT, changed_at DATETIME(3)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS actions(id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY, username VARCHAR(50), ip_address VARCHAR(45), target_rate INT, event_id BIGINT, episode_id BIGINT, kind VARCHAR(16), state VARCHAR(16), error_text VARCHAR(200), created_at DATETIME(3)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS environment_guard(id INT PRIMARY KEY, mode_name VARCHAR(16)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

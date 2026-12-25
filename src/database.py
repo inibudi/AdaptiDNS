@@ -77,6 +77,8 @@ def migrate():
     with db(True) as s:
         s.run("CREATE TABLE IF NOT EXISTS migrations (name VARCHAR(120) PRIMARY KEY)")
         for file in sorted((ROOT / "database/migrations").glob("*.sql")):
+            if file.name.endswith(".mysql.sql") and not mysql():
+                continue
             if s.one("SELECT name FROM migrations WHERE name=?", file.name):
                 continue
             sql = file.read_text()
